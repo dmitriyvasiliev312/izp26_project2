@@ -1,11 +1,16 @@
 #include <stdio.h>
+#include <string.h>
 
-/**
- * Program entry point.
- *
- * @return Program exit status.
- */
+typedef struct{
+  int width;
+  int height;
+  int elements[100][100];
+} Image;
+
+//read bitmap from file to Image structure
+void read_image(Image* image, char file_name[]){}
+
 int main(void) {
-  printf("Hello, world!\n");
+  
   return 0;
 }
