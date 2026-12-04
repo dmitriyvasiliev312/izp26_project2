@@ -6,6 +6,7 @@
 #define HORIZONTAL_LINE "hline"
 #define VERTICAL_LINE "vline"
 #define SQUARE "square"
+#define HELP "--help"
 
 /* Represents a bitmap image up to 600x600 pixels. */
 typedef struct
@@ -78,33 +79,20 @@ int read_image(Image *image, char filename[])
     return 0;
 }
 
-bool is_square(Shape shape, Image image)
+bool is_square(Shape square, Image image)
 {
-    int height = shape.end.line - shape.start.line + 1;
-    int width = shape.end.column - shape.start.column + 1;
-
-    if (height != width || height <= 0 || width <= 0) { // Invalid shape
-        return false;
-    }
-
-    if (shape.start.line < 0 || shape.start.column < 0 || shape.end.line >= image.line_count ||
-        shape.end.column >= image.column_count) {
-        return false;
-    }
-
-    for (int i = 0; i < width; i++) { // Check top and bottom sides
-        if (image.elements[shape.start.line][shape.start.column + i] != 1 ||
-            image.elements[shape.end.line][shape.start.column + i] != 1) {
+    for (int col = square.start.column; col <= square.end.column; col++) {
+        if (image.elements[square.start.line][col] != 1 || image.elements[square.end.line][col] != 1) {
             return false;
         }
     }
 
-    for (int i = 0; i < height; i++) { // Check left and right sides
-        if (image.elements[shape.start.line + i][shape.start.column] != 1 ||
-            image.elements[shape.start.line + i][shape.end.column] != 1) {
+    for (int line = square.start.line; line <= square.end.line; line++) {
+        if (image.elements[line][square.start.column] != 1 || image.elements[line][square.end.column] != 1) {
             return false;
         }
     }
+
     return true;
 }
 
@@ -228,7 +216,8 @@ int main(int argc, char *argv[])
     // Shape l = find_longest_horizontal_line(image);
     // printf("S%d%d E%d%d", l.start.line, l.start.column, l.end.line, l.end.column);
     if (argc < 2) {
-        return 0;
+        fprintf(stderr, "Absent command.\n");
+        return 1;
     }
 
     if (strcmp(argv[1], TEST) == 0) {
@@ -243,9 +232,11 @@ int main(int argc, char *argv[])
     }
 
     Image image;
-    if (read_image(&image, argv[2]) != 0) {
-        fprintf(stderr, "Invalid\n");
-        return 1;
+    if(argc == 3){
+        if (read_image(&image, argv[2]) != 0) {
+            fprintf(stderr, "Invalid\n");
+            return 1;
+        }
     }
 
     if (strcmp(argv[1], HORIZONTAL_LINE) == 0 || strcmp(argv[1], VERTICAL_LINE) == 0) {
@@ -265,6 +256,7 @@ int main(int argc, char *argv[])
                longest_line.end.column);
         return 0;
     }
+
     if (strcmp(argv[1], SQUARE) == 0) {
         Shape biggest_sqare;
         biggest_sqare = find_biggest_square(image);
@@ -276,6 +268,12 @@ int main(int argc, char *argv[])
 
         printf("%d %d %d %d\n", biggest_sqare.start.line, biggest_sqare.start.column, biggest_sqare.end.line,
                biggest_sqare.end.column);
+        return 0;
+    }
+
+    if (strcmp(argv[1], HELP) == 0) {
+        printf("hline for longest horizontal line\nvline for longest vertical line\nsqare for biggest sqare\ntest to "
+               "check validity of the file\n");
         return 0;
     }
 
