@@ -59,10 +59,16 @@ int read_image(Image *image, char filename[])
 
     fscanf(file_pointer, "%d", &image->line_count);
     fscanf(file_pointer, "%d", &image->column_count);
+    if (image->line_count < 0 || image->column_count < 0) {
+        return 1;
+    }
 
     for (int line_index = 0; line_index < image->line_count; line_index++) {
         for (int col_index = 0; col_index < image->column_count; col_index++) {
             fscanf(file_pointer, "%d", &image->elements[line_index][col_index]);
+            if ((image->elements[line_index][col_index] != 0) && (image->elements[line_index][col_index]!=1)) {
+                return 1;
+            }
         }
     }
     return 0;
@@ -76,7 +82,7 @@ Line find_longest_horizontal_line(Image image)
 
     for (int line_index = 0; line_index < image.line_count; line_index++) {
         for (int col_index = 0; col_index < image.column_count; col_index++) {
-            if (image.elements[line_index][col_index] == 1) { // empty pixel
+            if (image.elements[line_index][col_index] == 0) { // empty pixel
                 continue;
             }
 
@@ -89,7 +95,7 @@ Line find_longest_horizontal_line(Image image)
 
             int current_length = 0;
             for (; col_index + current_length < image.column_count; current_length++) {
-                if (image.elements[line_index][col_index + current_length] == 1) {
+                if (image.elements[line_index][col_index + current_length] == 0) {
                     break;
                 }
             }
@@ -113,7 +119,7 @@ Line find_longest_vertical_line(Image image)
 
     for (int col_index = 0; col_index < image.column_count; col_index++) {
         for (int line_index = 0; line_index < image.line_count; line_index++) {
-            if (image.elements[line_index][col_index] == 1) { // empty pixel
+            if (image.elements[line_index][col_index] == 0) { // empty pixel
                 continue;
             }
 
@@ -126,7 +132,7 @@ Line find_longest_vertical_line(Image image)
 
             int current_length = 0;
             for (; line_index + current_length < image.line_count; current_length++) {
-                if (image.elements[line_index + current_length][col_index] == 1) {
+                if (image.elements[line_index + current_length][col_index] == 0) {
                     break;
                 }
             }
@@ -163,7 +169,10 @@ int main(int argc, char *argv[])
         }
     } else if (strcmp(argv[1], HORIZONTAL_LINE) == 0) {
         Image image;
-        read_image(&image, argv[2]);
+        if (read_image(&image, argv[2]) != 0) {
+            fprintf(stderr, "Invalid\n");
+            return 1;
+        }
         Line longest_line = find_longest_horizontal_line(image);
         printf("%d %d %d %d", longest_line.start.line, longest_line.start.column, longest_line.end.line,
                longest_line.end.column);
