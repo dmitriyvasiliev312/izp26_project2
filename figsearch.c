@@ -120,6 +120,7 @@ Shape find_biggest_square(Image image)
                                           (col_index + square_size - 1 < image.column_count);
                      square_size++) {
 
+                    // bottom_right is 1 and square is bigger than max_square or has smaller line index
                     if ((image.elements[line_index + square_size - 1][col_index + square_size - 1] == 1) &&
                         (square_size > get_line_length(max_square) ||
                          (square_size == get_line_length(max_square) &&
@@ -262,6 +263,19 @@ int main(int argc, char *argv[])
         }
         printf("%d %d %d %d\n", longest_line.start.line, longest_line.start.column, longest_line.end.line,
                longest_line.end.column);
+        return 0;
+    }
+    if (strcmp(argv[1], SQUARE) == 0) {
+        Shape biggest_sqare;
+        biggest_sqare = find_biggest_square(image);
+
+        if (biggest_sqare.start.line == -1) {
+            printf("Not found\n");
+            return 0;
+        }
+
+        printf("%d %d %d %d\n", biggest_sqare.start.line, biggest_sqare.start.column, biggest_sqare.end.line,
+               biggest_sqare.end.column);
         return 0;
     }
 
