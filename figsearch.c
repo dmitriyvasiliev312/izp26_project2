@@ -1,0 +1,172 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define TEST "test"
+#define HORIZONTAL_LINE "hline"
+#define VERTICAL_LINE "vline"
+#define SQUARE "square"
+
+/* Represents a bitmap image up to 600x600 pixels. */
+typedef struct
+{
+    int line_count;
+    int column_count;
+    int elements[600][600];
+} Image;
+
+typedef struct
+{
+    int line;
+    int column;
+} Coords;
+
+typedef struct
+{
+    Coords start;
+    Coords end;
+} Line;
+
+/* Return number of pixels covered by line. */
+int get_line_length(Line line)
+{
+    if (line.start.line == line.end.line) {
+        return abs(line.start.column - line.end.column) + 1;
+    } else {
+        return abs(line.start.line - line.end.line) + 1;
+    }
+}
+
+/* Print all the information contained in Image structure. */
+void print_image(Image *image)
+{
+    printf("lines: %d columns: %d", image->line_count, image->column_count);
+    printf("\n");
+    for (int line_index = 0; line_index < image->line_count; line_index++) {
+        for (int col_index = 0; col_index < image->column_count; col_index++) {
+            printf("%d ", image->elements[line_index][col_index]);
+        }
+        printf("\n");
+    }
+}
+
+/* Read bitmap from file to Image structure */
+int read_image(Image *image, char filename[])
+{
+    FILE *file_pointer = fopen(filename, "r");
+    if (file_pointer == NULL) {
+        return 1;
+    }
+
+    fscanf(file_pointer, "%d", &image->line_count);
+    fscanf(file_pointer, "%d", &image->column_count);
+
+    for (int line_index = 0; line_index < image->line_count; line_index++) {
+        for (int col_index = 0; col_index < image->column_count; col_index++) {
+            fscanf(file_pointer, "%d", &image->elements[line_index][col_index]);
+        }
+    }
+    return 0;
+}
+
+/* Return longest horizontal line of zeros.*/
+Line find_longest_horizontal_line(Image image)
+{
+    Line max_line;
+    max_line.start.line = -1;
+
+    for (int line_index = 0; line_index < image.line_count; line_index++) {
+        for (int col_index = 0; col_index < image.column_count; col_index++) {
+            if (image.elements[line_index][col_index] == 1) { // empty pixel
+                continue;
+            }
+
+            if (max_line.start.line == -1) {
+                max_line.start.line = line_index;
+                max_line.start.column = col_index;
+                max_line.end.line = line_index;
+                max_line.end.column = col_index;
+            }
+
+            int current_length = 0;
+            for (; col_index + current_length < image.column_count; current_length++) {
+                if (image.elements[line_index][col_index + current_length] == 1) {
+                    break;
+                }
+            }
+            if (get_line_length(max_line) < current_length) {
+                max_line.start.line = line_index;
+                max_line.start.column = col_index;
+                max_line.end.line = line_index;
+                max_line.end.column = col_index + current_length - 1;
+                col_index += current_length - 1; // skips already checked pixels
+            }
+        }
+    }
+    return max_line;
+}
+
+/* Return longest vertical line of zeros.*/
+Line find_longest_vertical_line(Image image)
+{
+    Line max_line;
+    max_line.start.line = -1;
+
+    for (int col_index = 0; col_index < image.column_count; col_index++) {
+        for (int line_index = 0; line_index < image.line_count; line_index++) {
+            if (image.elements[line_index][col_index] == 1) { // empty pixel
+                continue;
+            }
+
+            if (max_line.start.line == -1) {
+                max_line.start.line = line_index;
+                max_line.start.column = col_index;
+                max_line.end.line = line_index;
+                max_line.end.column = col_index;
+            }
+
+            int current_length = 0;
+            for (; line_index + current_length < image.line_count; current_length++) {
+                if (image.elements[line_index + current_length][col_index] == 1) {
+                    break;
+                }
+            }
+
+            if (get_line_length(max_line) < current_length) {
+                max_line.start.line = line_index;
+                max_line.start.column = col_index;
+                max_line.end.line = line_index + current_length - 1;
+                max_line.end.column = col_index;
+                line_index += current_length - 1; // skips already checked pixels
+            }
+        }
+    }
+    return max_line;
+}
+
+int main(int argc, char *argv[])
+{
+    // Image image;
+    // read_image(&image, "obrazek.txt");
+    // print_image(&image);
+    // Line l = find_longest_horizontal_line(image);
+    // printf("S%d%d E%d%d", l.start.line, l.start.column, l.end.line, l.end.column);
+    if(argc < 2){
+        return 0;
+    }
+
+    if (strcmp(argv[1], TEST) == 0) {
+        Image image;
+        if (read_image(&image, argv[2]) == 0) {
+            fprintf(stdout, "Valid\n");
+        } else {
+            fprintf(stderr, "Invalid\n");
+        }
+    } else if (strcmp(argv[1], HORIZONTAL_LINE) == 0) {
+        Image image;
+        read_image(&image, argv[2]);
+        Line longest_line = find_longest_horizontal_line(image);
+        printf("%d %d %d %d", longest_line.start.line, longest_line.start.column, longest_line.end.line,
+               longest_line.end.column);
+    }
+    return 0;
+}
