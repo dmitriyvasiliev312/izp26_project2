@@ -9,19 +9,16 @@ typedef struct
     int elements[100][100];
 } Image;
 
-/* Reads one line from file to char line[]. Removes all whitespaces.*/
-void read_line_without_whitespaces(FILE *file_pointer, char line[])
-{
-    int character;
-    int character_count = 0;
-    while ((character = fgetc(file_pointer)) != '\n' && character != EOF) {
-        if (character == ' ') {
-            continue;
+/* Print all the information contained in Image structure. */
+void print_image(Image *image){
+    printf("lines: %d columns: %d", image->line_count, image->column_count);
+    printf("\n");
+    for (int line_index = 0; line_index < image->line_count; line_index++) {
+        for (int col_index = 0; col_index < image->column_count; col_index++) {
+            printf("%d ", image->elements[line_index][col_index]);
         }
-        line[character_count] = character;
-        character_count++;
+        printf("\n");
     }
-    line[character_count] = '\0';
 }
 
 /* Read bitmap from file to Image structure */
@@ -32,19 +29,19 @@ void read_image(Image *image, char filename[])
         return;
     }
 
-    char file_info[3];
-    read_line_without_whitespaces(file_pointer, file_info); //read line and column count of the image
-    image->column_count = file_info[0];
-    image->line_count = file_info[0];
+    fscanf(file_pointer, "%d", &image->line_count);
+    fscanf(file_pointer, "%d", &image->column_count);
 
-    
+    for (int line_index = 0; line_index < image->line_count; line_index++) {
+        for (int col_index = 0; col_index < image->column_count; col_index++) {
+            fscanf(file_pointer, "%d", &image->elements[line_index][col_index]);
+        }
+    }
 }
 
 int main(void)
 {
-    // FILE *f = fopen("obrazek.txt", "r");
-    // char a[10];
-    // read_line_without_whitespaces(f, a);
-    // printf("string: %s", a);
-    // return 0;
+    Image image;
+    read_image(&image, "obrazek.txt");
+    print_image(&image);
 }
