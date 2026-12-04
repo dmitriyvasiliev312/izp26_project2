@@ -5,10 +5,10 @@ override CFLAGS += -std=c11 -Wall -Wextra -Wno-unused-variable -Wno-unused-param
 
 .PHONY: run clean
 
-main: main.c
+main: figsearch.c
 	$(CC) $(CFLAGS) -O0 ./*.c -o "$@"
 
-main-debug: main.c
+main-debug: figsearch.c
 	$(CC) $(CFLAGS) -O0 -g ./*.c -o "$@"
 
 run: main

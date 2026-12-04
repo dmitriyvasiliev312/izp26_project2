@@ -174,7 +174,7 @@ int main(int argc, char *argv[])
             return 1;
         }
         Line longest_line = find_longest_horizontal_line(image);
-        printf("%d %d %d %d", longest_line.start.line, longest_line.start.column, longest_line.end.line,
+        printf("%d %d %d %d\n", longest_line.start.line, longest_line.start.column, longest_line.end.line,
                longest_line.end.column);
     }
     return 0;
