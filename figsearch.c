@@ -57,8 +57,11 @@ int read_image(Image *image, char filename[])
         return 1;
     }
 
-    fscanf(file_pointer, "%d", &image->line_count);
-    fscanf(file_pointer, "%d", &image->column_count);
+    if (fscanf(file_pointer, "%d", &image->line_count) == EOF ||
+        fscanf(file_pointer, "%d", &image->column_count) == EOF) {
+            return 1;
+    }
+
     if (image->line_count < 0 || image->column_count < 0) {
         return 1;
     }
@@ -66,7 +69,7 @@ int read_image(Image *image, char filename[])
     for (int line_index = 0; line_index < image->line_count; line_index++) {
         for (int col_index = 0; col_index < image->column_count; col_index++) {
             fscanf(file_pointer, "%d", &image->elements[line_index][col_index]);
-            if ((image->elements[line_index][col_index] != 0) && (image->elements[line_index][col_index]!=1)) {
+            if ((image->elements[line_index][col_index] != 0) && (image->elements[line_index][col_index] != 1)) {
                 return 1;
             }
         }
@@ -117,8 +120,8 @@ Line find_longest_vertical_line(Image image)
     Line max_line;
     max_line.start.line = -1;
 
-    for (int col_index = 0; col_index < image.column_count; col_index++) {
-        for (int line_index = 0; line_index < image.line_count; line_index++) {
+    for (int line_index = 0; line_index < image.line_count; line_index++) {
+        for (int col_index = 0; col_index < image.column_count; col_index++) {
             if (image.elements[line_index][col_index] == 0) { // empty pixel
                 continue;
             }
@@ -156,7 +159,7 @@ int main(int argc, char *argv[])
     // print_image(&image);
     // Line l = find_longest_horizontal_line(image);
     // printf("S%d%d E%d%d", l.start.line, l.start.column, l.end.line, l.end.column);
-    if(argc < 2){
+    if (argc < 2) {
         return 0;
     }
 
@@ -164,18 +167,37 @@ int main(int argc, char *argv[])
         Image image;
         if (read_image(&image, argv[2]) == 0) {
             fprintf(stdout, "Valid\n");
+            return 0;
         } else {
-            fprintf(stderr, "Invalid\n");
-        }
-    } else if (strcmp(argv[1], HORIZONTAL_LINE) == 0) {
-        Image image;
-        if (read_image(&image, argv[2]) != 0) {
             fprintf(stderr, "Invalid\n");
             return 1;
         }
-        Line longest_line = find_longest_horizontal_line(image);
+    }
+
+    Image image;
+    if (read_image(&image, argv[2]) != 0) {
+        fprintf(stderr, "Invalid\n");
+        return 1;
+    }
+
+    if (strcmp(argv[1], HORIZONTAL_LINE) == 0 || strcmp(argv[1], VERTICAL_LINE) == 0) {
+        Line longest_line;
+        if (strcmp(argv[1], HORIZONTAL_LINE) == 0) {
+            longest_line = find_longest_horizontal_line(image);
+        }
+        if (strcmp(argv[1], VERTICAL_LINE) == 0) {
+            longest_line = find_longest_vertical_line(image);
+        }
+
+        if (longest_line.start.line == -1) {
+            printf("Not found\n");
+            return 0;
+        }
         printf("%d %d %d %d\n", longest_line.start.line, longest_line.start.column, longest_line.end.line,
                longest_line.end.column);
+        return 0;
     }
-    return 0;
+
+    fprintf(stderr, "Invalid of absent command.\n");
+    return 1;
 }
