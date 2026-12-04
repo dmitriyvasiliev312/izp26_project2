@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,10 +25,10 @@ typedef struct
 {
     Coords start;
     Coords end;
-} Line;
+} Shape;
 
 /* Return number of pixels covered by line. */
-int get_line_length(Line line)
+int get_line_length(Shape line)
 {
     if (line.start.line == line.end.line) {
         return abs(line.start.column - line.end.column) + 1;
@@ -59,7 +60,7 @@ int read_image(Image *image, char filename[])
 
     if (fscanf(file_pointer, "%d", &image->line_count) == EOF ||
         fscanf(file_pointer, "%d", &image->column_count) == EOF) {
-            return 1;
+        return 1;
     }
 
     if (image->line_count < 0 || image->column_count < 0) {
@@ -77,10 +78,76 @@ int read_image(Image *image, char filename[])
     return 0;
 }
 
-/* Return longest horizontal line of zeros.*/
-Line find_longest_horizontal_line(Image image)
+bool is_square(Shape shape, Image image)
 {
-    Line max_line;
+    int height = shape.end.line - shape.start.line + 1;
+    int width = shape.end.column - shape.start.column + 1;
+
+    if (height != width || height <= 0 || width <= 0) { // Invalid shape
+        return false;
+    }
+
+    if (shape.start.line < 0 || shape.start.column < 0 || shape.end.line >= image.line_count ||
+        shape.end.column >= image.column_count) {
+        return false;
+    }
+
+    for (int i = 0; i < width; i++) { // Check top and bottom sides
+        if (image.elements[shape.start.line][shape.start.column + i] != 1 ||
+            image.elements[shape.end.line][shape.start.column + i] != 1) {
+            return false;
+        }
+    }
+
+    for (int i = 0; i < height; i++) { // Check left and right sides
+        if (image.elements[shape.start.line + i][shape.start.column] != 1 ||
+            image.elements[shape.start.line + i][shape.end.column] != 1) {
+            return false;
+        }
+    }
+    return true;
+}
+
+Shape find_biggest_square(Image image)
+{
+    Shape max_square;
+    max_square.start.line = -1;
+
+    for (int line_index = 0; line_index < image.line_count; line_index++) {
+        for (int col_index = 0; col_index < image.column_count; col_index++) {
+            if (image.elements[line_index][col_index] == 1) {
+                for (int square_size = 1; (line_index + square_size - 1 < image.line_count) &&
+                                          (col_index + square_size - 1 < image.column_count);
+                     square_size++) {
+
+                    if ((image.elements[line_index + square_size - 1][col_index + square_size - 1] == 1) &&
+                        (square_size > get_line_length(max_square) ||
+                         (square_size == get_line_length(max_square) &&
+                          (line_index < max_square.start.line ||
+                           (line_index == max_square.start.line && col_index < max_square.start.column))))) {
+
+                        Shape square;
+                        square.start.line = line_index;
+                        square.end.line = line_index + square_size - 1;
+                        square.start.column = col_index;
+                        square.end.column = col_index + square_size - 1;
+
+                        if (is_square(square, image)) {
+                            max_square = square;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return max_square;
+}
+
+/* Return longest horizontal line of zeros.*/
+Shape find_longest_horizontal_line(Image image)
+{
+    Shape max_line;
     max_line.start.line = -1;
 
     for (int line_index = 0; line_index < image.line_count; line_index++) {
@@ -115,9 +182,9 @@ Line find_longest_horizontal_line(Image image)
 }
 
 /* Return longest vertical line of zeros.*/
-Line find_longest_vertical_line(Image image)
+Shape find_longest_vertical_line(Image image)
 {
-    Line max_line;
+    Shape max_line;
     max_line.start.line = -1;
 
     for (int line_index = 0; line_index < image.line_count; line_index++) {
@@ -157,7 +224,7 @@ int main(int argc, char *argv[])
     // Image image;
     // read_image(&image, "obrazek.txt");
     // print_image(&image);
-    // Line l = find_longest_horizontal_line(image);
+    // Shape l = find_longest_horizontal_line(image);
     // printf("S%d%d E%d%d", l.start.line, l.start.column, l.end.line, l.end.column);
     if (argc < 2) {
         return 0;
@@ -181,7 +248,7 @@ int main(int argc, char *argv[])
     }
 
     if (strcmp(argv[1], HORIZONTAL_LINE) == 0 || strcmp(argv[1], VERTICAL_LINE) == 0) {
-        Line longest_line;
+        Shape longest_line;
         if (strcmp(argv[1], HORIZONTAL_LINE) == 0) {
             longest_line = find_longest_horizontal_line(image);
         }
